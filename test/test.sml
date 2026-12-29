@@ -101,6 +101,18 @@ struct
       val () = checkBool "joinable: (1+1) and 2"
                  (true, R.joinable peano (plus (nat 1) (nat 1)) (nat 2))
 
+      val () = section "step caps of normalizeBounded"
+      fun nb cap t =
+        case R.normalizeBounded cap peano t of
+          NONE => "NONE" | SOME u => R.toString u
+      val () = checkString "one step, cap 1" ("y", nb 1 (plus zero y))
+      val () = checkString "one step, cap 0" ("NONE", nb 0 (plus zero y))
+      val () = checkString "normal form, cap 0" ("y", nb 0 y)
+      val () = checkString "one step, negative cap" ("NONE", nb ~1 (plus zero y))
+      val () = checkString "normal form, negative cap" ("y", nb ~1 y)
+      val () = checkString "2+0 takes three steps, cap 3" ("s(s(0))", nb 3 (plus (nat 2) zero))
+      val () = checkString "2+0 takes three steps, cap 2" ("NONE", nb 2 (plus (nat 2) zero))
+
       val () = section "lexicographic path order"
       val () = checkBool "i(x)*x >lpo e"
                  (true, R.lpoGt groupPrec (mul (inv x) x) e)
@@ -150,6 +162,24 @@ struct
       val () = checkBool "peano completes" (true, isSome pc)
       val () = checkBool "completed peano: 2+2 = 4"
                  (true, R.joinable (valOf pc) (plus (nat 2) (nat 2)) (nat 4))
+
+      val () = section "completion: step caps"
+      val ab = R.precedenceOf ["a", "b"]
+      fun comp cap eqs =
+        case R.complete ab cap eqs of
+          NONE => "NONE"
+        | SOME rs => String.concatWith ";"
+                       (List.map (fn (l, r) => R.toString l ^ "->" ^ R.toString r) rs)
+      val () = checkString "one equation, cap 1" ("a->b", comp 1 [(c "a", c "b")])
+      val () = checkString "one equation, cap 0" ("NONE", comp 0 [(c "a", c "b")])
+      val () = checkString "no equations, cap 0" ("", comp 0 [])
+      val () = checkString "no equations, negative cap" ("", comp ~1 [])
+      (* 60*60 needs 106321 rewrite steps, over the cap inside `normalize` *)
+      val big = peano @ [(c "c", times (nat 60) (nat 60))]
+      val () = checkBool "normalisation over its cap gives NONE, not Loop"
+                 (true,
+                  not (isSome (R.complete (R.precedenceOf ["c", "*", "+", "s", "0"]) 2000 big))
+                  handle R.Loop => false)
     in
       Harness.run ()
     end
