@@ -139,14 +139,14 @@ lib/github.com/sjqtentacles/sml-rewrite/
 examples/
   demo.sml      unification + Peano + group completion walkthrough
 test/
-  harness.sml / test.sml                     41 reference checks
+  harness.sml / test.sml                     53 reference checks
   entry.sml / main.sml
 tools/polybuild                              Poly/ML build wrapper
 ```
 
 ## Tests
 
-41 deterministic checks: term/`toString`/`vars`, one-way matching, Robinson
+53 deterministic checks: term/`toString`/`vars`, one-way matching, Robinson
 unification (including occurs-check and symbol-clash failures), Peano
 addition/multiplication as a confluent terminating system, lexicographic path
 order facts, critical-pair computation, and **Knuth-Bendix completion of the
